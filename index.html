@@ -2727,21 +2727,25 @@
       });
 
       /* ---------- task toggling & hatching ---------- */
-      /* たまごが われる：その月の きせつの なかまに まだ もっていない ものが いれば 50% で きせつの なかま、
-         それ以外は いつもの なかま 40ひきの うち、たまごと おなじ レア度の 子。
-         まだ もっていない 子が いれば 70% で その なかから えらぶ。 */
+      /* たまごが われる（できるだけ かぶらない）：
+         ・その月の きせつの なかま（たまごと おなじ レア度）を まだ もっていなければ 50% で その子。もっていれば きせつの なかまは でない（しんかしないので）
+         ・それ以外は いつもの なかま 40ひきの うち、たまごと おなじ レア度の 子。まだ もっていない 子が いれば かならず その なかから
+         ・ぜんぶ そろったら、うまれた かずが いちばん すくない 子から（しんかが じゅんばんに すすむ） */
       function pickRegular(rarity){
         var pool = regularIdsOf(rarity);
-        var missing = pool.filter(function(id){ return collection.indexOf(id) < 0; });
-        var from = (missing.length && Math.random() < 0.7) ? missing : pool;
+        var from = pool.filter(function(id){ return collection.indexOf(id) < 0; });
+        if(!from.length){
+          var min = Infinity;
+          pool.forEach(function(id){ min = Math.min(min, hatchCount[id] || 0); });
+          from = pool.filter(function(id){ return (hatchCount[id] || 0) === min; });
+        }
         return from[Math.floor(Math.random() * from.length)];
       }
       function hatchEgg(d){
         var rarity = RARITY_KEYS.indexOf(eggType[d]) >= 0 ? eggType[d] : "normal";
         var mo = new Date().getMonth() + 1;
-        var missing = RARITY_KEYS.filter(function(r){ return collection.indexOf(seasonMonsterId(mo, r)) < 0; });
-        /* その月の きせつの なかまを まだ もっていなければ 50%、3びき ぜんぶ もっていても 33% で きせつの なかま（そだてられるように） */
-        var mid = Math.random() < (missing.length ? 0.5 : 0.33) ? seasonMonsterId(mo, rarity) : pickRegular(rarity);
+        var sid = seasonMonsterId(mo, rarity);
+        var mid = (collection.indexOf(sid) < 0 && Math.random() < 0.5) ? sid : pickRegular(rarity);
         hatched[d] = mid;
         if(collection.indexOf(mid) < 0) collection.push(mid);
         hatchCount[mid] = (hatchCount[mid] || 0) + 1;
