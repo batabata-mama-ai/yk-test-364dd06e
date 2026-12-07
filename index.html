@@ -888,7 +888,7 @@
       <section class="collection" aria-label="モンスター コレクション">
         <h3>👾 モンスターずかん</h3>
         <p>ミッションを <span class="needN">12</span>こ できると、たまごが われて モンスターが うまれるよ！ 「いつもの なかま」が 40ひき、つきごとの「きせつの なかま」が 36ひき。たりない ときは、おやすみの日の「おてつだい」で ためた ⭐スターちょきんで おぎなえるよ。たまごの いろで レアかも？が わかるよ。ぜんぶ できなくても だいじょうぶ！</p>
-        <p class="grow-note">おなじ モンスターが 2ひきめに うまれると しんか、3びきめで さいしゅう しんか！ すがたが かわるよ。</p>
+        <p class="grow-note">いつもの なかまは、おなじ モンスターが 2ひきめに うまれると しんか、3びきめで さいしゅう しんか！ すがたが かわるよ。きせつの なかまは、その月にしか あえない めずらしい なかま（しんかは しないよ）。</p>
         <h4 class="zukan-sub">🏠 いつもの なかま</h4>
         <div class="monster-grid" id="monsterGrid"></div>
         <div class="collection-total">いつもの なかま <b id="monsterTotal">0</b> / 40 ひき <span class="reading" id="monsterTotalReading"></span></div>
@@ -1350,7 +1350,7 @@
       var GROW_STEPS = [1, 2, 3];
       var GROW_LABEL = ["あかちゃん", "しんか", "さいしゅう しんか"];
       function stageForCount(n){ return n >= GROW_STEPS[2] ? 3 : (n >= GROW_STEPS[1] ? 2 : 1); }
-      function monsterStage(mid){ return stageForCount(hatchCount[mid] || 0); }
+      function monsterStage(mid){ var mm = monsterById(mid); if(mm && mm.season) return 1; /* きせつの なかまは しんかしない */ return stageForCount(hatchCount[mid] || 0); }
       function growMarks(st){ return st >= 3 ? "★★★" : (st === 2 ? "★★☆" : "★☆☆"); }
       /* つぎの しんかまで あと なんびき（さいしゅう しんか なら 0） */
       function growLeft(n){ for(var i = 0; i < GROW_STEPS.length; i++){ if(n < GROW_STEPS[i]) return GROW_STEPS[i] - n; } return 0; }
@@ -2388,7 +2388,7 @@
             }
             cell.className = "monster-cell " + rarity + " " + (got ? "got" : "locked");
             cell.innerHTML = '<span class="m-rarity">' + RARITY_STARS[rarity] + '</span><span class="m-pic">' + monsterSVG(m, got ? 0 : 1) + '</span><span class="m-name">' + (got ? m.name : "？") + "</span>" +
-              (got ? '<span class="m-grow">そだち ' + growMarks(monsterStage(mid)) + "</span>" : '<span class="m-state">' + monthLabel(mo) + "</span>");
+              (got ? '<span class="m-grow">×' + (hatchCount[mid] || 1) + "ひき</span>" : '<span class="m-state">' + monthLabel(mo) + "</span>");
             row.appendChild(cell);
           });
           box.appendChild(row);
@@ -2694,7 +2694,7 @@
         document.getElementById("celeTitle").innerHTML = isNew ? 'たまごが <span class="y">われた！</span>' : "モンスター<span class='y'>ずかん</span>";
         document.getElementById("celeStars").textContent = m.rarity === "super" ? "★★★" : (m.rarity === "rare" ? "★★" : "★");
         var cnt = hatchCount[mid] || 0, st = stageForCount(cnt);
-        var grew = isNew && GROW_STEPS.indexOf(cnt) > 0;
+        var grew = !m.season && isNew && GROW_STEPS.indexOf(cnt) > 0;
         var where = m.season ? monthLabel(m.month) + "の きせつの" : "";
         var left = growLeft(cnt);
         var leftTxt = left ? "<br />あと " + left + "ひき うまれると「" + GROW_LABEL[st] + "」！" : "<br />さいしゅう しんか まで そだったよ！";
@@ -2702,7 +2702,7 @@
           (isNew ? where + " たまごから<br />" : "") +
           "<strong style='font-size:21px;color:var(--ink)'>「" + m.name + "」</strong>（" + RARITY_STARS[m.rarity] + " " + RARITY_LABEL[m.rarity] + "）" +
           (isNew ? "<br />が うまれたよ！ずかんに とうろくしたよ。" : "<br />" + (m.season ? monthLabel(m.month) + "の きせつの なかまだよ。" : "いつもの なかま（" + regularGroupLabel(m.group) + "）だよ。")) +
-          (grew ? '<span class="cele-grow">🌱「' + m.name + "」が そだった！<br />（" + GROW_LABEL[st - 1] + "）" + leftTxt + "</span>"
+          (m.season ? '<span class="cele-grow" style="font-size:13.5px">' + monthLabel(m.month) + 'にしか あえない めずらしい なかま！・うまれた かず ' + cnt + 'ひき</span>' : grew ? '<span class="cele-grow">🌱「' + m.name + "」が そだった！<br />（" + GROW_LABEL[st - 1] + "）" + leftTxt + "</span>"
                 : '<span class="cele-grow" style="font-size:13.5px">そだち ' + growMarks(st) + "（" + GROW_LABEL[st - 1] + "）・うまれた かず " + cnt + "ひき" + leftTxt + "</span>") +
           (isNew && hatchStarPending ? '<span class="cele-grow" style="font-size:15px;color:var(--yellow-deep)">⭐ スターも 1こ もらったよ！</span>' : "");
         overlay.classList.remove("show");
