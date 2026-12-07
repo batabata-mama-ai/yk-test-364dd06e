@@ -115,7 +115,8 @@
       .meter-label{margin-top:6px;font-size:14px;font-weight:800;color:#174d42;display:flex;justify-content:space-between;gap:8px}
 
       /* ---------- day tabs ---------- */
-      .days{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin:18px 0 6px}
+      .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin:18px 0 6px}
+      .days .day-btn{min-width:0;overflow:hidden}
       .day-btn{
         border:3px solid var(--line);background:var(--card);color:var(--ink-soft);
         border-radius:16px;padding:8px 2px 7px;font-weight:800;font-size:17px;line-height:1.15;
@@ -124,7 +125,7 @@
       }
       .day-btn .mini{font-size:11px;font-weight:800;color:var(--ink-soft)}
       .day-btn .mini b{color:var(--yellow-deep);font-size:12px}
-      @media (max-width:380px){ .days{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px} .day-btn{min-width:0;padding-left:0;padding-right:0} .day-btn .mini{font-size:10px;letter-spacing:-.03em} }
+      @media (max-width:430px){ .days{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px} .day-btn{font-size:15px;border-radius:12px} .day-btn{min-width:0;padding-left:0;padding-right:0} .day-btn .mini{font-size:10px;letter-spacing:-.03em} }
       .day-btn.today{border-color:var(--blue)}
       .day-btn.active{background:var(--blue);border-color:var(--blue-deep);color:#fff;box-shadow:0 4px 0 var(--blue-deep)}
       .day-btn.active .mini{color:#cfe8ff}
