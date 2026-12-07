@@ -609,10 +609,12 @@
       .reward-egg svg{width:118px;height:138px;overflow:visible}
       .reward-egg svg .egg-top,.reward-egg svg .egg-bottom{transform-box:fill-box;transform-origin:center}
       .reward-egg svg .egg-crack{opacity:0}
-      .overlay.show:not(.view) .reward-egg{animation:eggShake .8s ease-in-out .1s}
+      .overlay.show:not(.view) .reward-egg{animation:eggShake .8s ease-in-out .1s, eggGone .01s linear 1.7s forwards}
+      @keyframes eggGone{to{visibility:hidden;opacity:0}}
       @keyframes eggShake{0%,100%{transform:translateX(-50%) rotate(0)}20%{transform:translateX(-57%) rotate(-11deg)}45%{transform:translateX(-43%) rotate(11deg)}70%{transform:translateX(-56%) rotate(-8deg)}90%{transform:translateX(-45%) rotate(5deg)}}
-      .overlay.show:not(.view) .reward-egg .egg-crack{animation:crackShow .25s ease .62s forwards}
+      .overlay.show:not(.view) .reward-egg .egg-crack{animation:crackShow .25s ease .62s forwards, crackHide .4s ease 1.05s forwards}
       @keyframes crackShow{to{opacity:1}}
+      @keyframes crackHide{from{opacity:1}to{opacity:0}}
       .overlay.show:not(.view) .reward-egg .egg-top{animation:eggTopFly .55s ease-in 1.05s forwards}
       @keyframes eggTopFly{to{transform:translate(-30px,-40px) rotate(-28deg);opacity:0}}
       .overlay.show:not(.view) .reward-egg .egg-bottom{animation:eggBottomFall .55s ease-in 1.05s forwards}
