@@ -799,6 +799,19 @@
       @keyframes packGone{to{transform:translateY(40px) scale(.8);opacity:0}}
       @keyframes sealPop{0%{opacity:0;transform:scale(.2) rotate(-20deg)}60%{opacity:1;transform:scale(1.15) rotate(6deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
       .seal-new{display:inline-block;background:var(--red);color:#fff;border-radius:999px;padding:2px 12px;font-size:14px;font-weight:800;margin-bottom:6px}
+          .hero-img.icon-btn{cursor:pointer;padding:0;font:inherit;position:relative;overflow:visible}
+      .hero-img .hi-in{display:flex;width:54px;height:54px;align-items:center;justify-content:center}
+      .hero-img .hi-in img,.hero-img .hi-in svg{width:54px;height:54px;object-fit:contain}
+      .hero-img .ic-edit{position:absolute;right:-7px;bottom:-7px;background:#fff;border:2px solid #20304a;border-radius:999px;font-size:11px;line-height:1;padding:3px}
+      .icon-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-height:44vh;overflow-y:auto;margin:6px 0 10px;padding:3px}
+      .icon-cell{position:relative;border:3px solid var(--line);background:#fff;border-radius:14px;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;padding:4px;cursor:pointer;font:inherit}
+      .icon-cell img,.icon-cell svg{width:100%;height:100%;object-fit:contain}
+      .icon-cell.sel{border-color:var(--blue);box-shadow:0 0 0 3px #bfe3ff}
+      .icon-cell .lock{position:absolute;right:2px;bottom:2px;font-size:11px;background:#fff6c8;border:1px solid #e8a812;border-radius:8px;padding:1px 4px;font-weight:800;color:var(--ink)}
+      .icon-cell .now{position:absolute;left:2px;top:2px;font-size:10px;background:var(--blue);color:#fff;border-radius:8px;padding:1px 4px;font-weight:800}
+      #iconMsg{min-height:1.5em;margin:0 0 10px}
+      .btn-sub{margin-top:10px;background:#fff;color:var(--ink);border:3px solid var(--line);border-radius:999px;font-size:16px;font-weight:800;padding:10px 20px;min-height:48px;width:100%;font-family:inherit}
+      .btn-close:disabled{opacity:.45;box-shadow:none}
     </style>
   </head>
   <body>
@@ -808,16 +821,14 @@
 
       <header class="hero">
         <div class="hero-top">
-          <div class="hero-img" role="img" aria-label="ほしの おともだち">
-            <svg viewBox="0 0 64 64" width="54" height="54" aria-hidden="true" focusable="false">
+          <button type="button" class="hero-img icon-btn" id="heroIcon" aria-label="じぶんの アイコン（おすと かえられるよ）"><span class="hi-in" id="heroIconIn"><svg viewBox="0 0 64 64" width="54" height="54" aria-hidden="true" focusable="false">
               <path d="M32 3l7.8 16.9 18.5 2.3-13.7 12.7 3.6 18.3L32 44.4l-16.2 8.8 3.6-18.3L5.7 22.2l18.5-2.3z" fill="#ffd93d" stroke="#e8a812" stroke-width="2.5" stroke-linejoin="round"/>
               <circle cx="25.5" cy="30" r="2.7" fill="#20304a"/>
               <circle cx="38.5" cy="30" r="2.7" fill="#20304a"/>
               <path d="M27 37.5q5 4.2 10 0" fill="none" stroke="#20304a" stroke-width="2.4" stroke-linecap="round"/>
               <circle cx="20" cy="35.5" r="3.2" fill="#ffb3c1" opacity=".85"/>
               <circle cx="44" cy="35.5" r="3.2" fill="#ffb3c1" opacity=".85"/>
-            </svg>
-          </div>
+            </svg></span><span class="ic-edit" aria-hidden="true">✏️</span></button>
           <div>
             <h1><span id="childNameText">きみ</span>の<br /><span class="nw"><span class="accent">やること</span>チェック</span></h1>
             <p>チェックを すすめて、<span class="nw">たまごを わろう！</span></p>
@@ -1080,6 +1091,16 @@
       </div>
     </div>
 
+    <div class="overlay" id="iconOverlay">
+      <div class="celebrate" role="dialog" aria-modal="true" aria-labelledby="iconTitle">
+        <h4 id="iconTitle" style="font-size:21px;margin:0 0 6px">🎨 じぶんの アイコン</h4>
+        <p id="iconInfo" style="font-size:14px;margin:0 0 4px"></p>
+        <div class="icon-grid" id="iconGrid"></div>
+        <p id="iconMsg"></p>
+        <button class="btn-close" id="iconOk" type="button">これに する</button>
+        <button class="btn-sub" id="iconClose" type="button">とじる</button>
+      </div>
+    </div>
     <div class="overlay" id="nameOverlay">
       <div class="celebrate gate-box name-box" role="dialog" aria-modal="true" aria-labelledby="nameTitle">
         <h4 id="nameTitle">👋 はじめまして！</h4>
@@ -1391,7 +1412,10 @@
       var customHelps = [];       /* 親が追加したおてつだい {id,label,pic}（永続保存） */
       var restManual = {};        /* ようび -> 手動おやすみモードをONにした日付（その日だけ有効） */
       var restDays = { 0:true, 6:true }; /* おやすみの ようび（おとなコーナーで えらぶ。既定は ど・にち） */
-      var childName = "";         /* こどもの なまえ（はじめて ひらいたときに きく） */
+      var childName = "";
+      var myIcon = "";            /* じぶんの アイコン（""=ほし、"m:モンスターID"、"s:シールID"） */
+      var iconsOwned = {};        /* ⭐で もらった アイコン（いちど もらえば なんかいでも えらべる） */
+      var ICON_COST = 3;          /* はじめて つかう アイコンに ひつような ⭐ */         /* こどもの なまえ（はじめて ひらいたときに きく） */
       var HELP_PRESETS = [
         { id:"h1", label:"せんたくものを かたづける", pic:"👕" },
         { id:"h2", label:"おりょうりの おてつだい", pic:"🍳" },
@@ -1654,6 +1678,8 @@
           }
           var gsb = parseInt(rawSaved.gameStarBase, 10); if(!isNaN(gsb) && gsb >= 0) gameStarBase = gsb;
           var scv = parseInt(rawSaved.stickerCost, 10); if(scv >= 1 && scv <= 10) stickerCost = scv;
+          if(typeof rawSaved.myIcon === "string") myIcon = rawSaved.myIcon;
+          if(rawSaved.iconsOwned && typeof rawSaved.iconsOwned === "object") Object.keys(rawSaved.iconsOwned).forEach(function(k){ if(rawSaved.iconsOwned[k]) iconsOwned[k] = 1; });
           if(rawSaved.helpDay){
             DAY_ORDER.forEach(function(d){
               var hd = rawSaved.helpDay[d] || rawSaved.helpDay[String(d)];
@@ -1758,6 +1784,7 @@
           starBank: starBank, helpDay: helpDay, helpTotal: helpTotal,
           customHelps: customHelps, restManual: restManual,
           stickers: stickers, board: stickerBoard, stickerCost: stickerCost, gameStarBase: gameStarBase,
+          myIcon: myIcon, iconsOwned: iconsOwned,
           savedAt: new Date().toISOString()
         };
       }
@@ -2524,6 +2551,7 @@
         var el = document.getElementById("childNameText");
         if(el) el.textContent = nm;
         document.title = nm + "の やることチェック";
+        renderHeroIcon();
       }
       function renderAll(popKey){
         applyChildName();
@@ -2532,6 +2560,77 @@
         renderKidBar();
         renderHeader(); renderDays(); renderEgg(); renderSections(popKey); renderShelf(); refreshWeekHistory(); renderCollection(); renderWeek(); renderMonth(); renderPlay(); renderSeal();
       }
+
+      /* ---------- じぶんの アイコン（⭐で かえられる） ----------
+         こうほ：ほし（さいしょから）＋ うまれた モンスター ＋ もっている シール。
+         はじめて つかう ものは ⭐ICON_COST こ。いちど もらえば あとは ただで きりかえられる。 */
+      var HERO_DEFAULT = HERO_DEFAULT || (document.getElementById("heroIconIn") || {}).innerHTML || "⭐";
+      var iconSel = "";
+      function iconHtml(key){
+        if(!key) return HERO_DEFAULT;
+        var kind = key.slice(0, 2), id = key.slice(2);
+        if(kind === "m:"){ var m = monsterById(id); if(m && collection.indexOf(id) >= 0) return monsterSVG(m); }
+        if(kind === "s:"){ var s = stickerById(id); if(s && stickers[s.id] > 0) return '<img src="' + s.img + '" alt="" draggable="false" />'; }
+        return null;
+      }
+      function iconFree(key){ return !key || !!iconsOwned[key]; }
+      function iconOptions(){
+        var list = [""], seen = {};
+        collection.forEach(function(mid){ if(!seen[mid] && monsterById(mid)){ seen[mid] = 1; list.push("m:" + mid); } });
+        STICKERS.forEach(function(s){ if(stickers[s.id] > 0) list.push("s:" + s.id); });
+        return list;
+      }
+      function renderHeroIcon(){
+        var el = document.getElementById("heroIconIn"); if(!el) return;
+        if(!HERO_DEFAULT) HERO_DEFAULT = el.innerHTML;
+        el.innerHTML = iconHtml(myIcon) || HERO_DEFAULT;
+      }
+      function renderIconPicker(){
+        var grid = document.getElementById("iconGrid"); if(!grid) return;
+        var opts = iconOptions();
+        grid.innerHTML = "";
+        opts.forEach(function(key){
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "icon-cell" + (key === iconSel ? " sel" : "");
+          b.innerHTML = iconHtml(key) || "";
+          if(key === myIcon){ var nw = document.createElement("span"); nw.className = "now"; nw.textContent = "いま"; b.appendChild(nw); }
+          else if(!iconFree(key)){ var lk = document.createElement("span"); lk.className = "lock"; lk.textContent = "⭐" + ICON_COST; b.appendChild(lk); }
+          b.addEventListener("click", function(){ iconSel = key; renderIconPicker(); });
+          grid.appendChild(b);
+        });
+        document.getElementById("iconInfo").innerHTML = "⭐ ちょきん <b>" + starBank + "</b> こ。はじめて つかう アイコンは ⭐" + ICON_COST + "こ。いちど もらえば なんかいでも かえられるよ。";
+        var ok = document.getElementById("iconOk"), msg = document.getElementById("iconMsg");
+        msg.textContent = opts.length < 2 ? "モンスターや シールを あつめると、アイコンに できるよ！" : "";
+        if(iconSel === myIcon){ ok.textContent = "いまの アイコンだよ"; ok.disabled = true; }
+        else if(iconFree(iconSel)){ ok.textContent = "これに する"; ok.disabled = false; }
+        else if(starBank >= ICON_COST){ ok.textContent = "⭐" + ICON_COST + "こで これに する"; ok.disabled = false; }
+        else { ok.textContent = "⭐" + ICON_COST + "こで これに する"; ok.disabled = true; msg.textContent = "あと ⭐" + (ICON_COST - starBank) + "こ で つかえるよ！"; }
+      }
+      function openIconPicker(){
+        iconSel = iconHtml(myIcon) ? myIcon : "";
+        renderIconPicker();
+        document.getElementById("iconOverlay").classList.add("show");
+      }
+      function closeIconPicker(){ document.getElementById("iconOverlay").classList.remove("show"); }
+      (function(){
+        var hb = document.getElementById("heroIcon"); if(hb) hb.addEventListener("click", openIconPicker);
+        document.getElementById("iconClose").addEventListener("click", closeIconPicker);
+        document.getElementById("iconOverlay").addEventListener("click", function(e){ if(e.target === this) closeIconPicker(); });
+        document.getElementById("iconOk").addEventListener("click", function(){
+          if(iconSel === myIcon || iconHtml(iconSel) === null) return;
+          if(!iconFree(iconSel)){
+            if(starBank < ICON_COST){ popSound(false); renderIconPicker(); return; }
+            starBank -= ICON_COST;
+            iconsOwned[iconSel] = 1;
+          }
+          myIcon = iconSel;
+          saveState(); saveBackup();
+          renderAll();
+          closeIconPicker();
+          showToast("アイコンを かえたよ！");
+        });
+      })();
 
       /* ---------- toast / effects ---------- */
       var toastTimer = null;
