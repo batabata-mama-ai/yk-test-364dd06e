@@ -98,7 +98,10 @@
       .hero h1 .accent{color:var(--blue-deep)}
       .hero h1 .nw,.hero p .nw{white-space:nowrap}
       .hero p{margin:6px 0 0;font-size:15px;font-weight:700;color:#174d42}
-      .hero-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;position:relative;z-index:1}
+      .hero-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px;position:relative;z-index:1}
+      .hero-stats .stat{min-width:0;overflow:hidden}
+      .stat .sl,.stat .sv{white-space:nowrap}
+      @media (max-width:430px){.hero-stats{gap:6px}.stat{font-size:12px;padding:5px 6px;gap:0 3px;letter-spacing:-.04em;white-space:normal;flex-wrap:wrap;text-align:center;line-height:1.2;border-radius:18px}.stat .num{font-size:16px}}
       .stat{
         background:#fff;border:3px solid #20304a;border-radius:999px;
         padding:6px 8px;font-weight:800;font-size:13.5px;display:flex;align-items:center;justify-content:center;gap:4px;color:#20304a;white-space:nowrap;
@@ -835,10 +838,10 @@
           </div>
         </div>
         <div class="hero-stats">
-          <div class="stat">⭐ きょうの ほし <span class="num" id="statToday">0</span> こ</div>
-          <div class="stat blue">🏆 1しゅうかん <span class="num" id="statWeek">0</span> こ</div>
-          <div class="stat">⭐ ちょきん <span class="num" id="statBank">0</span> こ</div>
-          <div class="stat blue">🧺 おてつだい <span class="num" id="statHelpTotal">0</span> かい</div>
+          <div class="stat"><span class="sl">⭐ きょうの ほし</span> <span class="sv"><span class="num" id="statToday">0</span> こ</span></div>
+          <div class="stat blue"><span class="sl">🏆 1しゅうかん</span> <span class="sv"><span class="num" id="statWeek">0</span> こ</span></div>
+          <div class="stat"><span class="sl">⭐ ちょきん</span> <span class="sv"><span class="num" id="statBank">0</span> こ</span></div>
+          <div class="stat blue"><span class="sl">🧺 おてつだい</span> <span class="sv"><span class="num" id="statHelpTotal">0</span> かい</span></div>
         </div>
         <div class="meter" aria-hidden="true">
           <div class="meter-track"><div class="meter-fill" id="meterFill"></div></div>
